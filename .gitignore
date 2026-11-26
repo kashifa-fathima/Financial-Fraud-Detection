@@ -1,0 +1,17 @@
+# Virtual environment
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Large dataset
+data/fraud_detection.csv
+
+# Temporary files
+*.log
+.DS_Store
+
+# Streamlit secrets
+.streamlit/secrets.toml
