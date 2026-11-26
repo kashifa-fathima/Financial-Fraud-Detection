@@ -178,3 +178,31 @@ plt.close()
 
 print("\nEDA COMPLETED SUCCESSFULLY!")
 print("Charts saved inside outputs folder.")
+
+import json
+
+dashboard_summary = {
+    "total_transactions": int(fraud_counts[0] + fraud_counts[1]),
+    "fraud_transactions": int(fraud_counts[1]),
+    "legitimate_transactions": int(fraud_counts[0]),
+    "fraud_percentage": float(
+        fraud_counts[1] / (fraud_counts[0] + fraud_counts[1]) * 100
+    ),
+    "type_counts": {
+        str(k): int(v) for k, v in type_counts.items()
+    },
+    "fraud_by_type": {
+        str(k): int(v[0]) for k, v in fraud_by_type.items()
+    },
+    "average_amount": {
+        str(k): float(v) for k, v in average_amount.items()
+    },
+    "fraud_by_step": {
+        str(k): int(v) for k, v in fraud_by_step.items()
+    }
+}
+
+with open("outputs/dashboard_summary.json", "w") as file:
+    json.dump(dashboard_summary, file, indent=4)
+
+print("Dashboard summary saved successfully!")

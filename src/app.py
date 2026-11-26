@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 import joblib
 import os
+import json
 
 # Page configuration
 st.set_page_config(
@@ -62,15 +63,13 @@ hr {
 # Load model
 model = joblib.load("models/fraud_detection_model.pkl")
 
-# Load dataset
+# Load dashboard summary
 @st.cache_data
-def load_data():
-    return pd.read_csv(
-        "data/fraud_detection.csv",
-        usecols=["type", "amount", "isFraud"]
-    )
+def load_summary():
+    with open("outputs/dashboard_summary.json", "r") as file:
+        return json.load(file)
 
-df = load_data()
+summary = load_summary()
 
 # Title
 st.title("💳 Financial Fraud Detection System")
@@ -92,10 +91,10 @@ if page == "Overview":
 
     st.header("Transaction Overview")
 
-    total = len(df)
-    fraud = int(df["isFraud"].sum())
-    legitimate = total - fraud
-    fraud_percentage = (fraud / total) * 100
+    total = summary["total_transactions"]
+    fraud = summary["fraud_transactions"]
+    legitimate = summary["legitimate_transactions"]
+    fraud_percentage = summary["fraud_percentage"]
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -128,13 +127,10 @@ elif page == "Fraud Analysis":
 
     st.header("Fraud Analysis")
 
-    fraud_by_type = (
-        df.groupby("type")["isFraud"]
-        .sum()
-        .reset_index()
-    )
-
-    fraud_by_type.columns = ["Transaction Type", "Fraud Count"]
+    fraud_by_type = pd.DataFrame({
+        "Transaction Type": list(summary["fraud_by_type"].keys()),
+        "Fraud Count": list(summary["fraud_by_type"].values())
+    })
 
     fig = px.bar(
         fraud_by_type,
@@ -149,21 +145,18 @@ elif page == "Fraud Analysis":
 
     st.subheader("Transaction Amount Analysis")
 
-    amount_data = (
-        df.groupby("isFraud")["amount"]
-        .mean()
-        .reset_index()
-    )
-
-    amount_data["Status"] = amount_data["isFraud"].map({
-        0: "Legitimate",
-        1: "Fraud"
+    amount_data = pd.DataFrame({
+        "Status": ["Legitimate", "Fraud"],
+        "Average Amount": [
+            summary["average_amount"]["0"],
+            summary["average_amount"]["1"]
+        ]
     })
 
     fig = px.bar(
         amount_data,
         x="Status",
-        y="amount",
+        y="Average Amount",
         color="Status",
         title="Average Transaction Amount",
         template="plotly_dark"
